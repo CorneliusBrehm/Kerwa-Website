@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aktuelles</title>
+  <meta name="description" content="Aktuelle Infos" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <style>
+    :root{
+      --bg:#0b0b0b; --card:#151515; --text:#f8f8f8; --muted:#b8b8b8; --accent:#ffd54a;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:linear-gradient(180deg,#1c120a, #23160a 35%, #0b0b0b);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Noto Sans',sans-serif;color:var(--text);}
+    header{position:sticky;top:0;backdrop-filter:blur(6px);background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15));border-bottom:1px solid rgba(255,255,255,.08)}
+    .wrap{max-width:900px;margin:0 auto;padding:24px}
+    h1{margin:0;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:.3px;background:linear-gradient(180deg,#ffb74d,#fff176);-webkit-background-clip:text;background-clip:text;color:transparent;}
+    main{padding:24px 0}
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+    .content{line-height:1.65;font-size:1.05rem}
+    .content h2,.content h3{margin-top:1.4em}
+    .content a{color:#ffe082}
+    .muted{color:var(--muted);font-size:.92rem}
+    footer{padding:28px 0;color:var(--muted);text-align:center}
+    .spinner{width:28px;height:28px;border:3px solid rgba(255,255,255,.15);border-top-color:#ffe082;border-radius:50%;animation:spin 1s linear infinite;margin:8px auto}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap"><h1>Aktuelles</h1></div>
+  </header>
+  <div class="wrap">
+    <main>
+      <div class="card">
+        <div id="status" class="muted">Lade Inhalte…</div>
+        <div id="spinner" class="spinner" aria-hidden="true"></div>
+        <article id="content" class="content" hidden></article>
+      </div>
+      <p class="muted" style="margin-top:14px">Tipp: Um Texte zu ändern, einfach die Datei <code>content.md</code> in diesem Ordner bearbeiten und neu veröffentlichen. Die URL bleibt identisch (perfekt für QR‑Codes).</p>
+    </main>
+  </div>
+  <footer>
+    <div class="wrap">© <span id="y"></span> – Aktualisiert: <span id="updated"></span></div>
+  </footer>
+
+  <!-- Markdown renderer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" crossorigin="anonymous"></script>
+  <script>
+    const statusEl = document.getElementById('status');
+    const spinner = document.getElementById('spinner');
+    const article = document.getElementById('content');
+    const upd = document.getElementById('updated');
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    async function load() {
+      try{
+        const res = await fetch('content.md?cache=' + Date.now());
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        const md = await res.text();
+        article.innerHTML = marked.parse(md);
+        article.hidden = false;
+        statusEl.textContent = '';
+        spinner.remove();
+        const firstLine = md.split('\n').find(Boolean) || '';
+        let d = new Date(firstLine);
+        if(isNaN(d)) d = new Date();
+        upd.textContent = d.toLocaleString();
+      }catch(err){
+        statusEl.textContent = 'Konnte Inhalte nicht laden. Stelle sicher, dass die Datei content.md vorhanden ist.';
+        console.error(err);
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
